@@ -1,0 +1,31 @@
+services:
+  db:
+    image: mariadb:latest
+    container_name: db_izan
+    environment:
+      MYSQL_ROOT_PASSWORD: admin_password
+      MYSQL_DATABASE: db_personal
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql-init:/docker-entrypoint-initdb.d
+    networks:
+      - red_calamot
+
+  web:
+    image: php:8.2-apache
+    container_name: web_izan
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      - db
+    command: >
+      sh -c "docker-php-ext-install mysqli && apache2-foreground"
+    networks:
+      - red_calamot
+
+networks:
+  red_calamot:
+    driver: bridge
